@@ -1,0 +1,14 @@
+const BATCH_SIZE = 5;
+
+const MIN_RELEVANCE_SCORE = 70;
+
+const MAX_CONTENT_LENGTH = 2000;
+
+const MAX_RETRIES = 3;
+
+module.exports = {
+  BATCH_SIZE,
+  MIN_RELEVANCE_SCORE,
+  MAX_CONTENT_LENGTH,
+  MAX_RETRIES,
+};
