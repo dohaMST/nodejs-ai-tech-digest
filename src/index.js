@@ -16,6 +16,8 @@ const { MIN_RELEVANCE_SCORE } = require("./config/classifier");
 
 const { summarizeArticles } = require("./services/summarizer");
 
+const { rankArticles } = require("./services/ranking");
+
 // ==========================================
 // 2. MAIN FUNCTION
 // ==========================================
@@ -125,24 +127,31 @@ async function main() {
   const summarizedArticles = await summarizeArticles(relevantArticles);
 
   // ----------------------------------------
-  // STEP 8: DISPLAY SUMMARIZED ARTICLES
+  // STEP 8: RANK AND SELECT TOP FIVE
   // ----------------------------------------
 
-  console.log("\n========== SUMMARIZED ARTICLES ==========\n");
+  console.log("\nRanking summarized articles...\n");
 
-  for (const article of summarizedArticles) {
-    console.log("----------------------------------------");
-    console.log(`Title: ${article.title}`);
-    console.log(`Source: ${article.source}`);
+  const topArticles = rankArticles(summarizedArticles);
+
+  // ----------------------------------------
+  // STEP 9: DISPLAY TOP FIVE ARTICLES
+  // ----------------------------------------
+
+  console.log("\n========== TOP FIVE ARTICLES ==========\n");
+
+  topArticles.forEach((article, index) => {
+    console.log(`${index + 1}. ${article.title}`);
+    console.log(`Score: ${article.relevanceScore}`);
     console.log(`Category: ${article.category}`);
-    console.log(`Relevance score: ${article.relevanceScore}`);
-    console.log(`URL: ${article.url}`);
+    console.log(`Source: ${article.source}`);
     console.log(`Summary: ${article.summary}`);
+    console.log(`URL: ${article.url}`);
     console.log("----------------------------------------\n");
-  }
+  });
 
   // ----------------------------------------
-  // STEP 9: FINAL SUMMARY
+  // STEP 10: FINAL SUMMARY
   // ----------------------------------------
 
   console.log("\n========== SUMMARY ==========");
@@ -153,6 +162,7 @@ async function main() {
   console.log(`Articles classified: ${classificationResults.length}`);
   console.log(`Relevant articles: ${relevantArticles.length}`);
   console.log(`Articles summarized: ${summarizedArticles.length}`);
+  console.log(`Top articles selected: ${topArticles.length}`);
 
   console.log(
     `Articles not summarized: ${
