@@ -14,6 +14,8 @@ const { extractArticleContent } = require("./scraper/article");
 const { classifyArticles } = require("./services/classifier");
 const { MIN_RELEVANCE_SCORE } = require("./config/classifier");
 
+const { summarizeArticles } = require("./services/summarizer");
+
 // ==========================================
 // 2. MAIN FUNCTION
 // ==========================================
@@ -115,20 +117,55 @@ async function main() {
   );
 
   // ----------------------------------------
-  // STEP 7: CLASSIFICATION SUMMARY
+  // STEP 7: SUMMARIZE RELEVANT ARTICLES
+  // ----------------------------------------
+
+  console.log("\nStarting AI article summarization...\n");
+
+  const summarizedArticles = await summarizeArticles(relevantArticles);
+
+  // ----------------------------------------
+  // STEP 8: DISPLAY SUMMARIZED ARTICLES
+  // ----------------------------------------
+
+  console.log("\n========== SUMMARIZED ARTICLES ==========\n");
+
+  for (const article of summarizedArticles) {
+    console.log("----------------------------------------");
+    console.log(`Title: ${article.title}`);
+    console.log(`Source: ${article.source}`);
+    console.log(`Category: ${article.category}`);
+    console.log(`Relevance score: ${article.relevanceScore}`);
+    console.log(`URL: ${article.url}`);
+    console.log(`Summary: ${article.summary}`);
+    console.log("----------------------------------------\n");
+  }
+
+  // ----------------------------------------
+  // STEP 9: FINAL SUMMARY
   // ----------------------------------------
 
   console.log("\n========== SUMMARY ==========");
+
   console.log(`Articles collected: ${rawArticles.length}`);
   console.log(`Articles processed: ${articles.length}`);
   console.log(`Articles extracted: ${extractedCount}`);
   console.log(`Articles classified: ${classificationResults.length}`);
   console.log(`Relevant articles: ${relevantArticles.length}`);
+  console.log(`Articles summarized: ${summarizedArticles.length}`);
+
+  console.log(
+    `Articles not summarized: ${
+      relevantArticles.length - summarizedArticles.length
+    }`,
+  );
+
   console.log(
     `Irrelevant articles: ${
       classificationResults.length - relevantArticles.length
     }`,
   );
+
   console.log("=============================");
 }
 
